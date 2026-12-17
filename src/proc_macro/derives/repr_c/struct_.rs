@@ -55,14 +55,12 @@ pub(crate) fn derive(
     };
 
     let EachFieldTy @ _ = || fields.iter().map(|Field { ty, .. }| ty);
+    // Must match the field names of `StructName_Layout`, which is always a
+    // struct with named fields: tuple fields are named `_0`, `_1`, ...
     let each_field_name = || {
-        (0..).zip(fields).map(|(i, f)| match f.ident {
+        (0_u8..).zip(fields).map(|(i, f)| match f.ident {
             | Some(ref ident) => ident.to_token_stream(),
-            | None => Index {
-                index: i,
-                span: f.ty.span(),
-            }
-            .into_token_stream(),
+            | None => format_ident!("_{}", i, span = f.ty.span()).into_token_stream(),
         })
     };
 
