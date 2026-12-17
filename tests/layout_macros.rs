@@ -222,6 +222,31 @@ fn test_niche() {
 }
 
 #[test]
+fn tuple_struct() {
+    #[derive_ReprC]
+    #[repr(u8)]
+    #[derive(Debug)]
+    enum Flag {
+        Off = 0,
+        On = 1,
+    }
+
+    #[derive_ReprC]
+    #[repr(C)]
+    struct Pair(Flag, u32);
+
+    // `Pair_Layout` has named fields `_0` and `_1`.
+    assert!(Pair::is_valid(&Pair_Layout {
+        _0: Flag_Layout { discriminant: 1 },
+        _1: 7,
+    }));
+    assert!(bool::not(Pair::is_valid(&Pair_Layout {
+        _0: Flag_Layout { discriminant: 2 },
+        _1: 7,
+    })));
+}
+
+#[test]
 fn test_c_str_macro() {
     let mut it: char_p::Ref<'static> = c!();
     assert_eq!(it.to_str(), "");
